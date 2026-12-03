@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>0 元薅满 · 300 元学生券 → 千问 AI 平台 → DSH</title>
+<style>
+  :root{
+    --bg:#08090b;
+    --bg-2:#0c0e12;
+    --card:#111318;
+    --card-2:#15181e;
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.14);
+    --ink:#f5f6f8;
+    --ink-2:#c9ced6;
+    --muted:#8b93a1;
+    --blue:#4d6bfe;
+    --blue-2:#8aa4ff;
+    --blue-soft:rgba(77,107,254,.13);
+    --green:#3ddc97;
+    --amber:#ffb020;
+    --red:#ff6f6f;
+    --radius:20px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono","JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.75 -apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;letter-spacing:.01em;
+  }
+  a{color:var(--blue-2);text-decoration:none}
+  a:hover{color:#fff}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 28px}
+
+  #scrollbar{position:fixed;top:0;left:0;height:2px;width:0;z-index:100;
+    background:linear-gradient(90deg,var(--blue),#9db2ff);box-shadow:0 0 12px rgba(77,107,254,.8)}
+
+  /* ───────── watermark ───────── */
+  .watermark{position:fixed;inset:0;width:100%;height:100%;z-index:2;
+    pointer-events:none;user-select:none;-webkit-user-select:none}
+  .wm-mob{display:none}
+
+  /* ───────── hero ───────── */
+  .hero{position:relative;overflow:hidden;padding:96px 0 72px;
+    background:
+      radial-gradient(1100px 520px at 18% -12%, rgba(77,107,254,.22), transparent 62%),
+      radial-gradient(900px 460px at 88% -6%, rgba(120,90,255,.13), transparent 60%),
+      linear-gradient(180deg,#0a0c10,#08090b)}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:72px 72px;
+    mask-image:radial-gradient(700px 380px at 30% 0%,#000 0%,transparent 75%)}
+  .hero .wrap{position:relative;z-index:1}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.02em;
+    color:#b9c4ff;background:rgba(77,107,254,.1);border:1px solid rgba(77,107,254,.28);
+    padding:6px 13px;border-radius:999px}
+  .pill i{width:5px;height:5px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px rgba(77,107,254,.2)}
+  h1{font-size:clamp(34px,6.2vw,62px);line-height:1.14;letter-spacing:-.035em;font-weight:700;margin:26px 0 18px}
+  h1 .dim{color:#7b8496}
+  h1 .grad{background:linear-gradient(96deg,#fff 6%,#b7c5ff 52%,#5b78ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--muted);font-size:17px;line-height:1.8;max-width:600px;margin:0}
+  .meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:34px}
+  .chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2);
+    background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:11px;padding:7px 13px}
+  .chip b{color:#fff;font-weight:600}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 24px;
+    font-weight:600;font-size:14.5px;border:1px solid transparent;cursor:pointer;font-family:inherit;
+    transition:all .18s ease}
+  .btn-primary{background:#f5f6f8;color:#0a0b0d}
+  .btn-primary:hover{background:#fff;text-decoration:none;transform:translateY(-1px)}
+  .btn-ghost{background:transparent;color:var(--ink-2);border-color:var(--line-2)}
+  .btn-ghost:hover{color:#fff;border-color:rgba(255,255,255,.34);text-decoration:none}
+
+  /* ───────── nav ───────── */
+  .toc{position:sticky;top:0;z-index:50;background:rgba(8,9,11,.72);
+    backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);
+    border-bottom:1px solid rgba(255,255,255,.06)}
+  .toc-inner{display:flex;gap:4px;overflow-x:auto;padding:11px 0;scrollbar-width:none}
+  .toc-inner::-webkit-scrollbar{display:none}
+  .toc a{flex:0 0 auto;font-size:13.5px;font-weight:500;color:var(--muted);padding:7px 14px;border-radius:999px;white-space:nowrap}
+  .toc a:hover{color:var(--ink);background:rgba(255,255,255,.05);text-decoration:none}
+  .toc a.active{color:#fff;background:rgba(255,255,255,.09)}
+
+  /* ───────── sections ───────── */
+  section{padding:84px 0 8px;scroll-margin-top:70px}
+  .sec-head{margin-bottom:34px;max-width:720px}
+  .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--blue-2);text-transform:uppercase}
+  h2{font-size:clamp(26px,3.6vw,38px);line-height:1.22;letter-spacing:-.028em;margin:12px 0 12px;font-weight:700}
+  .sec-sub{color:var(--muted);margin:0;font-size:15.5px;line-height:1.8}
+
+  .card{background:linear-gradient(180deg,var(--card-2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:0 30px 60px -40px rgba(0,0,0,.9)}
+
+  /* ───────── steps ───────── */
+  .step{display:grid;grid-template-columns:44px 1fr;gap:22px;padding:28px 30px;margin-bottom:14px}
+  .step>div{min-width:0}
+  .step-num{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--blue-2);
+    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+    background:rgba(77,107,254,.1);border:1px solid rgba(77,107,254,.3)}
+  .step h3{margin:4px 0 12px;font-size:17.5px;font-weight:650;letter-spacing:-.01em}
+  .step p{margin:0 0 10px;color:var(--ink-2);font-size:15px}
+  .step p:last-child{margin-bottom:0}
+  .where{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);margin:0 0 14px}
+  kbd{font-family:var(--mono);font-size:12px;background:#191d24;border:1px solid #2b313c;
+    border-radius:7px;padding:2px 8px;color:#e6eaf2;white-space:nowrap}
+  .sep{color:#4a5160}
+
+  .copy{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12.5px;
+    background:#0d1015;border:1px solid #222833;border-radius:9px;padding:3px 4px 3px 10px;
+    color:#cfd6e4;max-width:100%;min-width:0;vertical-align:middle}
+  .copy code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .copy button{border:0;background:rgba(255,255,255,.06);border-radius:6px;padding:2px 9px;font-size:11.5px;
+    color:var(--muted);cursor:pointer;font-family:inherit;white-space:nowrap;flex:0 0 auto;transition:all .15s}
+  .copy button:hover{color:#fff;background:rgba(255,255,255,.12)}
+  .copy button.copied{color:#04120b;background:var(--green)}
+
+  .note,.warn,.tip{border-radius:14px;padding:15px 18px;font-size:14px;margin:14px 0 0;line-height:1.75}
+  .note{background:rgba(255,255,255,.035);border:1px solid var(--line);color:var(--ink-2)}
+  .warn{background:rgba(255,111,111,.07);border:1px solid rgba(255,111,111,.25);color:#ffc9c9}
+  .tip{background:rgba(61,220,151,.06);border:1px solid rgba(61,220,151,.22);color:#b6f2d8}
+  .note b,.warn b,.tip b{color:#fff;font-weight:650}
+
+  /* ───────── table ───────── */
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.015)}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+  th,td{text-align:left;padding:13px 18px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+  th{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em;background:rgba(255,255,255,.025)}
+  tr:last-child td{border-bottom:0}
+  td code{font-family:var(--mono);font-size:12.5px;background:rgba(255,255,255,.05);border-radius:6px;padding:1px 7px;color:#dbe3f5}
+  .ok{color:var(--green);font-weight:600}
+  .no{color:var(--red);font-weight:600}
+
+  /* ───────── endpoints ───────── */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .endpoint{padding:20px 22px;border-radius:16px}
+  .endpoint .label{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+  .endpoint .val{font-family:var(--mono);font-size:12.5px;word-break:break-all;margin:10px 0 14px;color:#dbe3f5;line-height:1.7}
+  .endpoint .copy{width:100%;display:flex;align-items:center}
+  .endpoint .copy code{white-space:normal;word-break:break-all;flex:1;line-height:1.6}
+
+  /* ───────── shots ───────── */
+  .shots{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+  .shot{padding:14px;border-radius:18px;max-width:720px}
+  .shot img{width:100%;display:block;border-radius:12px;border:1px solid rgba(255,255,255,.1);
+    cursor:zoom-in;background:#0a0b0e;box-shadow:0 20px 40px -25px #000}
+  .shot figcaption{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.7}
+  dialog{border:0;padding:0;background:transparent;max-width:min(94vw,1000px)}
+  dialog img{width:100%;border-radius:14px;display:block}
+  dialog::backdrop{background:rgba(4,5,7,.86);backdrop-filter:blur(4px)}
+
+  /* ───────── checklist ───────── */
+  .checklist{display:grid;gap:10px;margin-top:16px}
+  .check{display:flex;gap:15px;align-items:flex-start;padding:17px 19px;border:1px solid var(--line);
+    border-radius:15px;background:rgba(255,255,255,.02);cursor:pointer;transition:all .18s}
+  .check:hover{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.035)}
+  .check input{appearance:none;-webkit-appearance:none;width:21px;height:21px;margin:2px 0 0;flex:0 0 21px;
+    border:1.5px solid #39404d;border-radius:7px;cursor:pointer;position:relative;transition:all .18s;background:transparent}
+  .check input:checked{background:var(--blue);border-color:var(--blue)}
+  .check input:checked::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;
+    border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .check:has(input:checked){border-color:rgba(77,107,254,.42);background:rgba(77,107,254,.06)}
+  .check .t{display:block;font-weight:600;font-size:15px;margin-bottom:2px;color:#fff}
+  .check .d{display:block;font-size:13.5px;color:var(--muted);line-height:1.65}
+  .tag{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:5px;margin-left:7px;vertical-align:1px;letter-spacing:.02em}
+  .tag-req{background:rgba(255,176,32,.12);color:var(--amber)}
+  .tag-opt{background:rgba(255,255,255,.07);color:var(--muted)}
+  .progress-line{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);margin-top:16px}
+  .bar{flex:1;height:4px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+  .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#9db2ff);transition:width .3s ease}
+
+  /* ───────── models ───────── */
+  .models{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+  .model{border:1px solid var(--line);border-radius:14px;padding:16px 17px;background:rgba(255,255,255,.02);transition:border-color .18s}
+  .model:hover{border-color:rgba(255,255,255,.18)}
+  .model code{font-family:var(--mono);font-size:12.5px;font-weight:600;display:block;margin-bottom:6px;color:#dbe3f5}
+  .model .desc{font-size:12.8px;color:var(--muted);line-height:1.6}
+  .model .flags{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+  .flag{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:5px;background:rgba(255,255,255,.06);color:var(--muted)}
+  .flag.v{background:rgba(77,107,254,.14);color:#a9bcff}
+  .flag.t{background:rgba(160,120,255,.12);color:#c9b5ff}
+
+  /* ───────── details ───────── */
+  details{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);margin-bottom:10px;overflow:hidden}
+  details summary{cursor:pointer;padding:16px 20px;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;gap:12px;color:#eef1f6}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";color:#5d6677;font-weight:400;font-size:19px;line-height:1}
+  details[open] summary::after{content:"−"}
+  details .body{padding:0 20px 18px;color:var(--muted);font-size:13.8px;line-height:1.8}
+  details .body code{font-family:var(--mono);font-size:12.3px;color:#dbe3f5;background:rgba(255,255,255,.05);padding:1px 6px;border-radius:5px}
+
+  /* ───────── links ───────── */
+  .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .link{display:block;padding:18px 20px;border:1px solid var(--line);border-radius:16px;
+    background:rgba(255,255,255,.02);transition:all .18s}
+  .link:hover{border-color:rgba(77,107,254,.45);background:rgba(77,107,254,.06);text-decoration:none;transform:translateY(-2px)}
+  .link .name{font-size:14.5px;font-weight:600;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .link .name span{color:#5d6677;font-weight:400;transition:color .18s}
+  .link:hover .name span{color:var(--blue-2)}
+  .link .url{font-family:var(--mono);font-size:11.8px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+  .link .use{font-size:12.5px;color:#7d8698;margin-top:8px}
+
+  footer{margin-top:96px;border-top:1px solid rgba(255,255,255,.06);background:#060709}
+  .foot-inner{padding:34px 0 56px;color:#69717f;font-size:12.8px;line-height:2}
+  .foot-inner b{color:#aeb6c4;font-weight:600}
+
+  @media (max-width:760px){
+    .grid2{grid-template-columns:1fr}
+    .step{grid-template-columns:1fr;padding:22px 20px;gap:14px}
+    .step-num{width:36px;height:36px;border-radius:11px;font-size:11px}
+    section{padding:64px 0 6px}
+    .wrap{padding:0 18px}
+    .hero{padding:72px 0 52px}
+    table{min-width:0;font-size:13px}
+    th,td{padding:11px 12px;word-break:break-word}
+    .btn{padding:11px 20px}
+    .wm-desk{display:none}
+    .wm-mob{display:block}
+  }
+  @media print{
+    *{box-shadow:none!important;text-shadow:none!important}
+    body{background:#fff!important;color:#111!important}
+    .hero{background:#fff!important;padding:20px 0}
+    .hero::before{display:none!important}
+    h1,h2,h3,strong,b,.check .t,.link .name,.model code,.endpoint .val,.link .url,td,th,
+    .note,.warn,.tip,details .body,.check .d,.model .desc,.sec-sub,.lede,.step p,
+    .foot-inner,.link .use,.kicker{color:#111!important}
+    h1 .grad{-webkit-text-fill-color:#111!important;color:#111!important}
+    h1 .dim{color:#666!important}
+    .card,.table-wrap,.check,.link,.shot,.endpoint,details,.model,table,th,td,.bar{
+      background:#fff!important;border-color:#d9d9d9!important}
+    th{background:#f5f5f5!important}
+    kbd,.copy,td code,.tag{background:#f2f2f2!important;color:#222!important;border-color:#d0d0d0!important}
+    .step-num{background:#f2f2f2!important;color:#333!important;border-color:#d0d0d0!important}
+    .warn{background:#fdf3f3!important;border-color:#e6bcbc!important}
+    .tip{background:#f2fbf6!important;border-color:#bfe3cf!important}
+    .note{background:#f7f7f7!important}
+    .chip,.chip b,.pill{color:#333!important;background:#fafafa!important;border-color:#ddd!important}
+    .pill i{background:#666!important;box-shadow:none!important}
+    .toc,.actions,#scrollbar,.copy button,.watermark{display:none!important}
+    a{color:#111!important;text-decoration:none}
+    section{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div id="scrollbar"></div>
+
+<svg class="watermark" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="wm" width="510" height="320" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <text x="0" y="190" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="60"
+            font-weight="900" letter-spacing="9" fill="rgba(170,190,255,0.085)">WHISKEY</text>
+    </pattern>
+    <pattern id="wmS" width="330" height="210" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <text x="0" y="126" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="38"
+            font-weight="900" letter-spacing="6" fill="rgba(170,190,255,0.085)">WHISKEY</text>
+    </pattern>
+  </defs>
+  <rect class="wm-desk" width="100%" height="100%" fill="url(#wm)"/>
+  <rect class="wm-mob" width="100%" height="100%" fill="url(#wmS)"/>
+</svg>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="pill"><i></i>阿里云 云工开物 × 千问 AI 平台 × DSH</span>
+    <h1><span class="grad">300 元学生券</span>用满，<br><span class="dim">让 DSH 跑上千问</span></h1>
+    <p class="lede">领券、建 API Key、填进 DSH，全程十分钟、现金零支出。每一步都标清了点哪里、填什么，末尾附报错对照与官方入口。</p>
+    <div class="meta">
+      <span class="chip">约 <b>10 分钟</b></span>
+      <span class="chip"><b>3</b> 个阶段 · <b>12</b> 步</span>
+      <span class="chip">现金支出 <b>¥0</b></span>
+      <span class="chip">需 <b>学信网</b> 在籍</span>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href="#stage-1">开始第一步 →</a>
+      <a class="btn btn-ghost" href="#links">官方网址</a>
+      <button class="btn btn-ghost" id="printBtn">打印 / 存 PDF</button>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap toc-inner">
+    <a href="#stage-1" class="active">① 领券</a>
+    <a href="#stage-2">② 建 Key</a>
+    <a href="#stage-3">③ 接入 DSH</a>
+    <a href="#models">模型怎么填</a>
+    <a href="#trouble">报错对照</a>
+    <a href="#links">官方网址</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ═════════ 01 ═════════ -->
+<section id="stage-1">
+  <div class="sec-head">
+    <div class="kicker">Stage 01 — 领券</div>
+    <h2>先把 300 元无门槛抵扣金领到账</h2>
+    <p class="sec-sub">入口在阿里云「云工开物」高校计划，走学信网认证。每人每年 1 张，有效期 1 年，每日限量。</p>
+  </div>
+
+  <article class="card step">
+    <div class="step-num">01</div>
+    <div>
+      <h3>从官网导航进入「云工开物」</h3>
+      <p class="where"><span>点</span> <kbd>权益</kbd> <span class="sep">→</span> 「普惠上云」栏 <kbd>云工开物</kbd></p>
+      <p>用已完成实名认证的阿里云账号登录，鼠标悬停顶部导航「权益」，在下拉面板里点「云工开物」（副标题：高校专属算力普惠）。</p>
+      <div class="note">直达地址：<span class="copy"><code>https://university.aliyun.com</code><button data-copy="https://university.aliyun.com">复制</button></span><br>仍建议从官网导航进入，避免搜到仿冒站。</div>
+    </div>
+  </article>
+
+  <article class="card step">
+    <div class="step-num">02</div>
+    <div>
+      <h3>确认停在「我是学生」页签</h3>
+      <p class="where"><span>点</span> <kbd>我是学生</kbd> <span class="sep">→</span> <kbd>立即申请</kbd></p>
+      <p>卡片上应写着 ¥300/年 抵扣金，并标注「每日数量有限，先到先得」。点卡片下方的橙色「立即申请」。</p>
+      <div class="warn">同一页还有教师 / 科研人员通道（5 折、上限 40 万），学生别点错。</div>
+    </div>
+  </article>
+
+  <article class="card step">
+    <div class="step-num">03</div>
+    <div>
+      <h3>填学生认证表单，三项必填</h3>
+      <p class="where"><span>填</span> 入学时间 <span class="sep">·</span> 学历层次 <span class="sep">·</span> 专业</p>
+      <div class="table-wrap" style="margin:12px 0 14px">
+        <table>
+          <thead><tr><th style="width:32%">字段</th><th>怎么填</th></tr></thead>
+          <tbody>
+            <tr><td><b>您的入学时间</b></td><td>填入学年月，<b class="no">必须准确</b>——填错会导致领券失败，或领到后用不了。</td></tr>
+            <tr><td><b>在读学历层次</b></td><td>按实际选；<b>直博生选「硕博连读」</b>。</td></tr>
+            <tr><td><b>您的专业</b></td><td>搜索选择；没有匹配项就选「其他」。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>勾选四条条款（实名一致 / 非商业用途 / 违规处置 / 法律责任），点蓝色「提交」。</p>
+      <div class="note">条款明确禁止代金券转售、API Key 转售与代充代付，违者冻结账号并通知所在高校。自己用没问题。</div>
+    </div>
+  </article>
+
+  <article class="card step">
+    <div class="step-num">04</div>
+    <div>
+      <h3>确认「领取成功」</h3>
+      <p class="where"><span>点</span> <kbd>立即查看</kbd> <span class="sep">/</span> <kbd>取消</kbd></p>
+      <p>提交后会弹绿色对勾「领取成功，可前往费用与成本-卡券管理进行查看」。点「立即查看」直达卡券页；点「取消」也不会丢券。</p>
+    </div>
+  </article>
+
+  <article class="card step">
+    <div class="step-num">05</div>
+    <div>
+      <h3>在控制台核对券已到账</h3>
+      <p class="where"><span>进</span> <kbd>费用与成本</kbd> <span class="sep">→</span> <kbd>账户</kbd> <span class="sep">→</span> <kbd>卡券</kbd> <span class="sep">→</span> <kbd>优惠券</kbd></p>
+      <p>列表里应有一条：面额 ¥300、余额 ¥300、券类型「代金券」、状态「可用」。</p>
+      <div class="tip"><b>三条都满足才算领到</b>：面额对、余额等于面额、状态可用。只看到「领取成功」提示不算数。</div>
+    </div>
+  </article>
+</section>
+
+<!-- ═════════ 02 ═════════ -->
+<section id="stage-2">
+  <div class="sec-head">
+    <div class="kicker">Stage 02 — 建 Key</div>
+    <h2>在千问 AI 平台创建按量付费 Key</h2>
+    <p class="sec-sub">Key 只在创建时完整显示一次，先复制再关窗。按量付费 Key 以 sk-ws- 开头。</p>
+  </div>
+
+  <article class="card step">
+    <div class="step-num">06</div>
+    <div>
+      <h3>从阿里云导航进入千问 AI 平台</h3>
+      <p class="where"><span>点</span> <kbd>大模型</kbd> <span class="sep">→</span> <kbd>千问 AI 平台</kbd></p>
+      <p>下拉面板左上角即入口。新用户另有 1 亿+ tokens 赠送额度，可与 300 元券叠加使用。</p>
+      <div class="note"><span class="copy"><code>https://platform.qianwenai.com</code><button data-copy="https://platform.qianwenai.com">复制</button></span></div>
+    </div>
+  </article>
+
+  <article class="card step">
+    <div class="step-num">07</div>
+    <div>
+      <h3>打开 API Keys，先抄下两个 Base URL</h3>
+      <p class="where"><span>点</span> 左侧栏 <kbd>API Keys</kbd></p>
+      <p>页面「按量付费」区块直接给出两个端点。DSH 只用得上 OpenAI 兼容那条。</p>
+      <div class="grid2" style="margin-top:14px">
+        <div class="card endpoint">
+          <div class="label">OpenAI 兼容 · DSH 用这条</div>
+          <div class="val">https://maas.qianwenaiapi.com/compatible-mode/v1</div>
+          <span class="copy"><code>https://maas.qianwenaiapi.com/compatible-mode/v1</code><button data-copy="https://maas.qianwenaiapi.com/compatible-mode/v1">复制</button></span>
+        </div>
+        <div class="card endpoint">
+          <div class="label">Anthropic 兼容 · 备用</div>
+          <div class="val">https://maas.qianwenaiapi.com/apps/anthropic</div>
+          <span class="copy"><code>https://maas.qianwenaiapi.com/apps/anthropic</code><button data-copy="https://maas.qianwenaiapi.com/apps/anthropic">复制</button></span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="card step">
+    <div class="step-num">08</div>
+    <div>
+      <h3>创建 Key：填描述 → 生成 → 立刻复制</h3>
+      <p class="where"><span>点</span> <kbd>+ 创建 API Key</kbd> <span class="sep">→</span> 描述填 <kbd>dsh</kbd> <span class="sep">→</span> <kbd>生成 API Key</kbd></p>
+      <p>弹窗里唯一要做对的事：点输入框右侧的复制图标，把完整 Key 存进密码管理器或本地文件。</p>
+      <div class="warn"><b>只显示一次。</b>关闭后只能看到掩码版本，找不回来，只能删掉重建。</div>
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead><tr><th>Key 前缀</th><th>适用</th><th>配套端点</th><th>混用后果</th></tr></thead>
+          <tbody>
+            <tr><td><code>sk-ws-…</code></td><td>按量付费</td><td><code>/compatible-mode/v1</code></td><td class="no">401 / 403</td></tr>
+            <tr><td><code>sk-sp-…</code></td><td>Token Plan 套餐</td><td>Token Plan 专属地址</td><td class="no">401 / 403</td></tr>
+            <tr><td><code>sk-…</code></td><td>早期按量付费 Key</td><td><code>/compatible-mode/v1</code></td><td>一般可用，建议换新</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- ═════════ 03 ═════════ -->
+<section id="stage-3">
+  <div class="sec-head">
+    <div class="kicker">Stage 03 — 接入</div>
+    <h2>填进 DSH：五个字段，两个界面</h2>
+    <p class="sec-sub">DSH 左下角「…」→ 设置 → 模型 → 添加模型提供商。填完下面这两个面板就通了。</p>
+  </div>
+
+  <article class="card step">
+    <div class="step-num">09</div>
+    <div>
+      <h3>新建提供商，照抄这五行</h3>
+      <p class="where"><span>点</span> 左下角 <kbd>…</kbd> <span class="sep">→</span> <kbd>设置</kbd> <span class="sep">→</span> <kbd>模型</kbd> <span class="sep">→</span> <kbd>+ 添加模型提供商</kbd></p>
+      <div class="table-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th style="width:24%">字段</th><th>填写值</th></tr></thead>
+          <tbody>
+            <tr><td><b>Provider ID</b></td><td><code>qwen-ai</code> <span style="color:var(--muted);font-size:12.5px">小写字母开头，仅作内部标识与凭据派生名</span></td></tr>
+            <tr><td><b>显示名称</b></td><td><code>千问AI平台</code></td></tr>
+            <tr><td><b>API 地址</b></td><td><code>https://maas.qianwenaiapi.com/compatible-mode/v1</code></td></tr>
+            <tr><td><b>API 协议</b></td><td><code>OpenAI Chat Completions</code></td></tr>
+            <tr><td><b>API 密钥</b></td><td><code>sk-ws-…</code>（刚复制的那个）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">Provider ID 写成 <code>Qwen-AI</code>、带空格或以横线开头都会校验不过，后面改起来也麻烦，尽量一次写对。</div>
+    </div>
+  </article>
+
+  <article class="card step">
+    <div class="step-num">10</div>
+    <div>
+      <h3>模型目录：点「获取可用模型」比手填稳</h3>
+      <p class="where"><span>点</span> <kbd>获取可用模型</kbd> <span class="sep">→</span> 勾选 <span class="sep">→</span> <kbd>添加所选</kbd></p>
+      <p>DSH 会拿这个 Key 去拉实际可调用的模型列表。弹窗里可先「取消全选」再单选，减少选择器噪音。</p>
+      <div class="shots">
+        <figure class="card shot">
+          <img src="images/dsh-provider-form.png" alt="DSH 提供商表单：Provider ID、显示名称、API 地址、协议、密钥" data-zoom>
+          <figcaption>图 1 · 提供商表单。API 地址填 <code>/compatible-mode/v1</code>，协议选 OpenAI Chat Completions。</figcaption>
+        </figure>
+        <figure class="card shot">
+          <img src="images/dsh-model-editor.png" alt="DSH 模型编辑：模型 ID、显示名称、上下文窗口、最大输出、输入类型、推理等级" data-zoom>
+          <figcaption>图 2 · 模型条目。输入类型要文本 + 图片都勾，推理等级打开。</figcaption>
+        </figure>
+      </div>
+    </div>
+  </article>
+
+  <article class="card step" style="border-color:rgba(255,176,32,.28)">
+    <div class="step-num" style="color:var(--amber);background:rgba(255,176,32,.09);border-color:rgba(255,176,32,.28)">!</div>
+    <div>
+      <h3>DSH 报「API 密钥失效」？先别急着重建 Key</h3>
+      <p>多数情况不是 Key 坏了，而是<strong>额度侧</strong>的问题。按这个顺序查：</p>
+      <div class="table-wrap" style="margin:12px 0 14px">
+        <table>
+          <thead><tr><th style="width:26%">检查项</th><th>怎么看</th></tr></thead>
+          <tbody>
+            <tr><td><b>① 免费额度是否用尽</b></td><td>进千问 AI 平台 / 百炼控制台看「用量与额度」：该模型 100 万 Token 是否已耗尽、是否过了 90 天有效期。</td></tr>
+            <tr><td><b>② 「免费额度用完即停」是否开启</b></td><td>这个开关默认关闭。一旦打开，额度耗尽后调用会被直接拒绝，DSH 侧看起来就像密钥失效。关掉它才会转按量付费、由 300 元券抵扣。</td></tr>
+            <tr><td><b>③ 账号是否欠费 / 受限</b></td><td>券余额为 0 且未充值，或账号被风控，同样会拒绝请求。</td></tr>
+            <tr><td><b>④ Key 与端点是否配套</b></td><td><code>sk-sp-</code> 配了按量付费地址，必然是 401。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tip"><b>处理顺序</b>：先关掉「用完即停」→ 确认 300 元券仍在有效期内并有余额 → 仍失败再回 API Keys 页重建 Key。反过来先重建 Key，往往白折腾。</div>
+    </div>
+  </article>
+</section>
+
+<!-- ═════════ models ═════════ -->
+<section id="models">
+  <div class="sec-head">
+    <div class="kicker">Details</div>
+    <h2>模型条目怎么填，才不算白接</h2>
+    <p class="sec-sub">这几项不是装饰：DSH 拿它们算上下文预算、决定能不能贴图、要不要下发思考参数。</p>
+  </div>
+
+  <div class="card" style="padding:26px 28px">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th style="width:24%">字段</th><th style="width:28%">建议值</th><th>为什么</th></tr></thead>
+        <tbody>
+          <tr><td><b>模型 ID</b></td><td>与平台文档一字不差</td><td>大小写、日期后缀错一个就是 404 model not found。</td></tr>
+          <tr><td><b>显示名称</b></td><td>随你，如 <code>Qwen3.8 Max</code></td><td>只影响选择器里怎么显示。</td></tr>
+          <tr><td><b>上下文窗口</b></td><td>按真实规格，如 <code>1M</code></td><td>DSH 用它做上下文预算与压缩阈值；填大了容易超限，填小了过早压缩历史。</td></tr>
+          <tr><td><b>最大输出 token</b></td><td>按真实规格，如 <code>128K</code></td><td>同上，约束单次回复长度。</td></tr>
+          <tr><td><b>输入类型 · 文本</b></td><td class="ok">必勾</td><td>基础能力声明，不勾基本用不了。</td></tr>
+          <tr><td><b>输入类型 · 图片</b></td><td class="ok">视觉模型才勾</td><td>不勾则界面不允许贴图；乱勾则贴图必 400。</td></tr>
+          <tr><td><b>推理等级</b></td><td class="ok">支持思考的模型打开</td><td>关着就没有档位可选、请求也不带 <code>reasoning_effort</code>，思考能力白废。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="font-size:15.5px;margin:26px 0 4px;font-weight:650">开箱前自检</h3>
+    <div class="checklist" id="checklist">
+      <label class="check">
+        <input type="checkbox" data-key="text">
+        <span><span class="t">文本<span class="tag tag-req">必勾</span></span><span class="d">所有对话模型都要有，否则连纯文字都可能被判定不可用。</span></span>
+      </label>
+      <label class="check">
+        <input type="checkbox" data-key="image">
+        <span><span class="t">图片<span class="tag tag-req">视觉模型勾</span></span><span class="d">勾了才能在对话里粘贴截图；纯文本模型别勾，勾了贴图就是 400。</span></span>
+      </label>
+      <label class="check">
+        <input type="checkbox" data-key="reason">
+        <span><span class="t">推理等级<span class="tag tag-opt">支持思考时开</span></span><span class="d">打开后选择器出现 Low / Medium / High 档位，请求才会带思考参数。</span></span>
+      </label>
+    </div>
+    <div class="progress-line"><span id="checkLabel">已勾 0 / 3</span><div class="bar"><span id="checkBar"></span></div></div>
+
+    <h3 style="font-size:15.5px;margin:30px 0 4px;font-weight:650">常见模型 ID</h3>
+    <p style="color:var(--muted);font-size:13px;margin:0">以「获取可用模型」拉到的列表为准，下表只是常见项。</p>
+    <div class="models">
+      <div class="model"><code>qwen3.8-max</code><div class="desc">旗舰，复杂推理与长文首选</div><div class="flags"><span class="flag v">视觉</span><span class="flag t">思考</span></div></div>
+      <div class="model"><code>qwen3.8-flash</code><div class="desc">快而便宜，日常主力</div><div class="flags"><span class="flag v">视觉</span><span class="flag t">思考</span></div></div>
+      <div class="model"><code>qwen3.7-plus</code><div class="desc">均衡档，性价比路线</div><div class="flags"><span class="flag v">视觉</span></div></div>
+      <div class="model"><code>deepseek-v4.1-flash</code><div class="desc">轻量旗舰，支持图像输入</div><div class="flags"><span class="flag v">视觉</span><span class="flag t">思考</span></div></div>
+      <div class="model"><code>kimi-k2.7-code</code><div class="desc">代码场景专用</div><div class="flags"><span class="flag t">思考</span></div></div>
+      <div class="model"><code>glm-5.3</code><div class="desc">第三方通用模型</div><div class="flags"><span class="flag t">思考</span></div></div>
+    </div>
+
+    <h3 style="font-size:15.5px;margin:30px 0 4px;font-weight:650">最后一步</h3>
+    <p style="color:var(--ink-2);font-size:14.5px;margin:0">点「保存」→ 回主界面点输入框右下角的模型选择器 → 选「千问AI平台」分组下的模型 → 发一句话验证。收到回复即接通，计费走按量付费，账单由 300 元券抵扣。</p>
+  </div>
+</section>
+
+<!-- ═════════ trouble ═════════ -->
+<section id="trouble">
+  <div class="sec-head">
+    <div class="kicker">Troubleshooting</div>
+    <h2>报错对照</h2>
+    <p class="sec-sub">先按现象定位是哪一段的问题，别来回改配置。</p>
+  </div>
+
+  <details open>
+    <summary>DSH 提示「API 密钥失效 / 401」</summary>
+    <div class="body">
+      先查额度再查 Key：① 该模型的免费额度是否已用完、是否超过 90 天；② 控制里的<b>「免费额度用完即停」是否被打开</b>——打开后额度耗尽会直接拒绝请求，DSH 侧表现就是密钥失效；关掉它才会转按量付费、由 300 元券抵扣；③ 账号是否欠费或被限制；④ Key 与端点是否配套（<code>sk-sp-</code> 配按量付费地址必然 401）。以上都排掉再回 API Keys 页重建。
+    </div>
+  </details>
+  <details>
+    <summary>403 AccessDenied / 无权访问模型</summary>
+    <div class="body">Key 所属地域或业务空间没有该模型权限，或该模型未开通。换默认业务空间的主账号 Key 试一次。</div>
+  </details>
+  <details>
+    <summary>404 model not found</summary>
+    <div class="body">模型 ID 拼写错误，或这个 Key 没开通该模型。回「获取可用模型」看真实列表，别照抄别处的 ID。</div>
+  </details>
+  <details>
+    <summary>贴图报 400</summary>
+    <div class="body">模型不支持视觉，但条目里勾了「图片」。取消勾选；要发图就换 <code>qwen3.8-max</code>、<code>deepseek-v4.1-flash</code> 这类多模态模型。</div>
+  </details>
+  <details>
+    <summary>推理档位不生效</summary>
+    <div class="body">模型不支持思考，或协议走了非 OpenAI 兼容通道，<code>enable_thinking</code> 没放对位置。换模型或换协议。</div>
+  </details>
+  <details>
+    <summary>选择器里看不到模型</summary>
+    <div class="body">模型目录为空不阻塞使用，目录外 ID 仍可直接发送。先点「获取可用模型」勾选并保存。</div>
+  </details>
+  <details>
+    <summary>券不抵扣</summary>
+    <div class="body">确认券在有效期内、商品在适用范围、账号实名与学生认证一致。券只抵按量付费账单，不抵 Token Plan 套餐。</div>
+  </details>
+</section>
+
+<!-- ═════════ links ═════════ -->
+<section id="links">
+  <div class="sec-head">
+    <div class="kicker">Bookmarks</div>
+    <h2>官方网址</h2>
+    <p class="sec-sub">只收录官方域名，按流程顺序排。认准 aliyun.com 与 qianwenai.com，别点陌生短链。</p>
+  </div>
+
+  <div class="links">
+    <a class="link" href="https://university.aliyun.com" target="_blank" rel="noopener">
+      <div class="name">云工开物 · 学生 300 元券<span>↗</span></div>
+      <div class="url">university.aliyun.com</div>
+      <div class="use">学生认证、领券入口</div>
+    </a>
+    <a class="link" href="https://platform.qianwenai.com" target="_blank" rel="noopener">
+      <div class="name">千问 AI 平台<span>↗</span></div>
+      <div class="url">platform.qianwenai.com</div>
+      <div class="use">控制台、用量与额度</div>
+    </a>
+    <a class="link" href="https://platform.qianwenai.com/home/api-keys" target="_blank" rel="noopener">
+      <div class="name">API Keys 管理<span>↗</span></div>
+      <div class="url">platform.qianwenai.com/home/api-keys</div>
+      <div class="use">创建、查看、删除 Key</div>
+    </a>
+    <a class="link" href="https://platform.qianwenai.com/docs" target="_blank" rel="noopener">
+      <div class="name">千问平台文档<span>↗</span></div>
+      <div class="url">platform.qianwenai.com/docs</div>
+      <div class="use">模型 ID、参数、接口说明</div>
+    </a>
+    <a class="link" href="https://bailian.console.aliyun.com" target="_blank" rel="noopener">
+      <div class="name">阿里云百炼控制台<span>↗</span></div>
+      <div class="url">bailian.console.aliyun.com</div>
+      <div class="use">额度、模型开通、业务空间</div>
+    </a>
+    <a class="link" href="https://help.aliyun.com/zh/model-studio/get-api-key" target="_blank" rel="noopener">
+      <div class="name">百炼 API Key 文档<span>↗</span></div>
+      <div class="url">help.aliyun.com/zh/model-studio/get-api-key</div>
+      <div class="use">Key 类型、地域、Base URL</div>
+    </a>
+    <a class="link" href="https://www.aliyun.com" target="_blank" rel="noopener">
+      <div class="name">阿里云官网<span>↗</span></div>
+      <div class="url">www.aliyun.com</div>
+      <div class="use">导航「权益」「大模型」入口</div>
+    </a>
+    <a class="link" href="https://usercenter2.aliyun.com/finance/coupon" target="_blank" rel="noopener">
+      <div class="name">费用与成本 · 卡券<span>↗</span></div>
+      <div class="url">usercenter2.aliyun.com/finance/coupon</div>
+      <div class="use">查 300 元券余额与有效期</div>
+    </a>
+  </div>
+
+  <div class="note" style="margin-top:20px">卡券页若入口改版，从「费用与成本 → 账户 → 卡券 → 优惠券」逐级进即可，和上面链接等价。</div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <b>免责说明</b>：本页是个人整理的操作笔记，按钮文案会随控制台改版变化。对不上时按「权益 → 云工开物」「大模型 → 千问 AI 平台」「DSH 设置 → 模型」这三个入口找就不会偏。
+    <br>活动额度、适用模型、发放数量以控制台实时显示为准；本页写的是流程，不是承诺。
+  </div>
+</footer>
+
+<dialog id="lightbox"><img id="lightboxImg" alt="截图放大"></dialog>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', async function(){
+      var text = btn.getAttribute('data-copy');
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); }
+        else { throw new Error('no clipboard'); }
+      }catch(e){
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); }catch(_){}
+        ta.remove();
+      }
+      btn.textContent = '已复制'; btn.classList.add('copied');
+      setTimeout(function(){ btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+    });
+  });
+
+  var bar = document.getElementById('scrollbar');
+  function onScroll(){
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max * 100) : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          links.forEach(function(l){ l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id); });
+        }
+      });
+    }, {rootMargin:'-25% 0px -65% 0px', threshold:0});
+    links.forEach(function(l){ var s = document.querySelector(l.getAttribute('href')); if(s) io.observe(s); });
+  }
+
+  var dlg = document.getElementById('lightbox'), img = document.getElementById('lightboxImg');
+  document.querySelectorAll('img[data-zoom]').forEach(function(el){
+    el.addEventListener('click', function(){ img.src = el.src; if(dlg.showModal) dlg.showModal(); });
+  });
+  dlg.addEventListener('click', function(){ dlg.close(); });
+
+  document.getElementById('printBtn').addEventListener('click', function(){ window.print(); });
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#checklist input'));
+  var label = document.getElementById('checkLabel'), bar2 = document.getElementById('checkBar');
+  function refresh(){
+    var n = boxes.filter(function(b){ return b.checked; }).length;
+    label.textContent = '已勾 ' + n + ' / ' + boxes.length;
+    bar2.style.width = (n / boxes.length * 100) + '%';
+  }
+  boxes.forEach(function(b){
+    try{ b.checked = localStorage.getItem('dsh-guide-' + b.dataset.key) === '1'; }catch(e){}
+    b.addEventListener('change', function(){
+      try{ localStorage.setItem('dsh-guide-' + b.dataset.key, b.checked ? '1' : '0'); }catch(e){}
+      refresh();
+    });
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>
